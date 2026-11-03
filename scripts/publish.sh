@@ -88,9 +88,11 @@ set +e
 sleep 3
 FAILED=0
 # The whole tree (spec §6): a drifted style.css or site.js on the VM would pass a page check.
-LOCAL_TREE="$(cd dist && find . -type f | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -d' ' -f1)"
+# Hash what rsync sends: Finder's .DS_Store in public/ reaches dist/ but is excluded above,
+# and counting it failed this check with every real file equal (2026-11-03).
+LOCAL_TREE="$(cd dist && find . -type f ! -name .DS_Store | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | cut -d' ' -f1)"
 # shellcheck disable=SC2029  # REMOTE is a local constant and must expand here
-REMOTE_TREE="$(ssh "$HOST" "cd ${REMOTE}/dist && find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1")"
+REMOTE_TREE="$(ssh "$HOST" "cd ${REMOTE}/dist && find . -type f ! -name .DS_Store | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1")"
 if [ "$LOCAL_TREE" = "$REMOTE_TREE" ]; then ok "arvore na VM == dist/"; else err "arvore na VM diverge de dist/"; FAILED=1; fi
 # And what nginx actually serves, for two pages.
 for page in "" "contato.html"; do
