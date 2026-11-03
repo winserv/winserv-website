@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 
 const conf = readFileSync(new URL('../deploy/site-nginx.conf', import.meta.url), 'utf8');
 const compose = readFileSync(new URL('../deploy/docker-compose.yml', import.meta.url), 'utf8');
-const code = conf.replace(/#.*$/gm, '');
+// A # starts an nginx comment only where a token starts (ngx_conf_read_token: after a space,
+// ;, { or }), so the # in "/solucoes.html#ia" is part of the URL.
+const code = conf.replace(/(^|[\s;{}])#.*$/gm, '$1');
 
 test('the log keeps the default combined format, which carries the referrer', () => {
   assert.ok(!/\blog_format\b/.test(code) && !/\baccess_log\b/.test(code));
@@ -30,7 +32,7 @@ test('.well-known is served despite the dotfile rule', () => {
 test('the archived AI Portal URLs answer 302, never 301 (reversible archive)', () => {
   for (const p of ['/winserv-ai-portal.html', '/winserv-ai-portal-tecnico.html',
     '/winserv-ai-portal/winserv-ai-portal-facts.html']) {
-    assert.ok(code.includes(`location = ${p} { return 302 /; }`), p);
+    assert.ok(code.includes(`location = ${p} { return 302 "/solucoes.html#ia"; }`), p);
   }
   assert.ok(!/return 301/.test(code));
 });
