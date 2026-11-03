@@ -40,7 +40,7 @@ fi
 cd "$PROJECT_DIR"
 
 step "Arvore e build"
-if [ -n "$(git status --porcelain -- . ':!og.html' ':!palette-test.html')" ]; then
+if [ -n "$(git status --porcelain)" ]; then
     err "arvore suja — commit antes de publicar"; exit 1
 fi
 npm ci --silent
