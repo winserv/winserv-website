@@ -4,6 +4,10 @@ import { UI } from '../i18n/ui.mjs';
 interface Props { locale: string }
 const { locale } = Astro.props;
 const t = UI[locale];
+// Group companies (brand separation revoked by the owner 2026-12-09). UTM so infinityretouch.com
+// can tell these visits apart in GA4 and on the Kiwify sale.
+const irPath = locale === 'en' ? '/' : locale === 'es' ? '/es/' : '/pt-br/';
+const irHref = `https://infinityretouch.com${irPath}?utm_source=winserv&utm_medium=footer`;
 ---
 <footer class="site-footer">
   <div class="container">
@@ -28,6 +32,14 @@ const t = UI[locale];
           <li><a href={href('valores', locale)}>{t.footer.values}</a></li>
           <li><a href={href('privacidade', locale)}>{t.footer.privacy}</a></li>
           <li><a href="https://www.linkedin.com/company/winserv/" target="_blank" rel="noopener">LinkedIn</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{t.footer.group}</h4>
+        <ul>
+          <!-- Brand names are not translated; marked so the language-leak gates read them on purpose. -->
+          <li><a href={irHref} target="_blank" rel="noopener"><span lang="en">Infinity Retouch</span></a></li>
+          <li><a href="https://sibelecosta.com.br/" target="_blank" rel="noopener"><span lang="pt-BR">Sibele Costa Fotografia</span></a></li>
         </ul>
       </div>
     </div>
