@@ -7,6 +7,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'node-html-parser';
 import { pages, noindex, pageFile, href } from '../src/i18n/routes.mjs';
+import { REDIRECTS, stubFile } from '../src/i18n/redirects.mjs';
 
 export const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 export const ORIGIN = 'https://www.winserv.com.br';
@@ -49,8 +50,10 @@ test('every page carries the shared script and no other inline code', () => {
 });
 
 const APEX = /https?:\/\/winserv\.com\.br(?![\w.-])/;
-// Published HTML that is not a page: error documents and search-engine verification files.
-const NOT_IN_SITEMAP = [...ERROR_PAGES, 'googlecc9795c73ab262d5.html', 'googlehostedservice.html'];
+// Published HTML that is not a page: error documents, search-engine verification files and the
+// redirect pages of retired URLs.
+const NOT_IN_SITEMAP = [...ERROR_PAGES, 'googlecc9795c73ab262d5.html', 'googlehostedservice.html',
+  ...Object.keys(REDIRECTS).map(stubFile)];
 
 function resolveSameSite(url, from) {
   let u = url.trim();
@@ -138,7 +141,7 @@ test('the privacy notice names what the site publishes (spec §5)', () => {
   const text = parse(read('privacidade.html')).text;
   for (const must of ['10.411.266/0001-80', 'dpo@winserv.com.br', 'comercial@winserv.com.br',
     'contact@winserv.com.br', 'suporte@winserv.com.br',
-    '185 dias', 'Alemanha', 'Estados Unidos', 'não grava cookies',
+    'GitHub Pages', 'não registra os acessos', 'Estados Unidos', 'não grava cookies',
     'links externos']) {
     assert.ok(text.includes(must), `privacidade.html lacks "${must}"`);
   }
@@ -148,20 +151,29 @@ test('the English privacy notice names what the site publishes (spec sub-project
   const text = parse(read('en/privacy.html')).text;
   for (const must of ['10.411.266/0001-80', 'dpo@winserv.com.br', 'comercial@winserv.com.br',
     'contact@winserv.com.br', 'suporte@winserv.com.br',
-    '185 days', 'Germany', 'United States', 'sets no cookies', 'external links']) {
+    'GitHub Pages', 'does not record visits', 'United States', 'sets no cookies', 'external links']) {
     assert.ok(text.includes(must), `en/privacy.html lacks "${must}"`);
   }
 });
 
 // 2026-12-08, review: an archive redirect must land on a section that exists, and the retired
 // WiFi product must not come back through a link (the deleted tests/wifi.test.mjs held that).
-test('every archive 302 in the nginx conf lands on an id of a built page', () => {
-  const conf = readFileSync(new URL('../deploy/site-nginx.conf', import.meta.url), 'utf8');
-  const targets = [...conf.matchAll(/return 302 "(\/[^"#]+)#([^"]+)";/g)];
-  assert.ok(targets.length >= 9, `only ${targets.length} redirects with a fragment`);
-  for (const [, path, frag] of targets) {
+test('every retired URL has a redirect page that lands on an id of a built page', () => {
+  const entries = Object.entries(REDIRECTS);
+  assert.equal(entries.length, 21);   // 3 AI Portal + 18 WiFi
+  // Written out, not read from the table: a wrong destination in the table must fail here.
+  for (const [from, to] of [['/winserv-ai-portal.html', '/solucoes.html#ia'], ['/wifi/', '/solucoes.html#wifi'],
+    ['/wifi/termos.html', '/solucoes.html#wifi'], ['/en/wifi/help.html', '/en/solutions.html#wifi'],
+    ['/es/wifi/ayuda.html', '/es/soluciones.html#wifi']]) {
+    assert.equal(REDIRECTS[from], to, from);
+  }
+  for (const [from, to] of entries) {
+    const root = parse(read(stubFile(from)));
+    assert.equal(root.querySelector('meta[http-equiv="refresh"]')?.getAttribute('content'), `0; url=${to}`, from);
+    const [path, frag] = to.split('#');
+    assert.equal(root.querySelector('link[rel="canonical"]')?.getAttribute('href'), ORIGIN + path, from);
     const ids = parse(read(path.slice(1))).querySelectorAll('[id]').map((e) => e.getAttribute('id'));
-    assert.ok(ids.includes(frag), `${path}#${frag}: no such id`);
+    assert.ok(frag && ids.includes(frag), `${from} -> ${to}: no such id`);
   }
 });
 

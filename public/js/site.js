@@ -1,5 +1,5 @@
-/* Every page: the mobile menu, and the e-mail beacon (spec 2026-10-08 §7).
-   The beacon carries only the page it was clicked on; the mailto: link works without it. */
+/* Every page: the mobile menu. (The e-mail click beacon left with the move to GitHub Pages,
+   2026-12-08: it only fed the access-log counts of the old server.) */
 (function () {
   var b = document.getElementById('burger'), m = document.getElementById('mobile-menu');
   if (b && m) {
@@ -8,11 +8,4 @@
       a.addEventListener('click', function () { m.classList.remove('open'); b.classList.remove('open'); });
     });
   }
-  // "/" → inicio, "/en/" → en/inicio, "/en/contact.html" → en/contact (spec sub-project 3; Review Focus 4)
-  var slug = location.pathname.replace(/^\//, '').replace(/\.html$/, '').replace(/(^|\/)$/, '$1inicio');
-  document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      if (navigator.sendBeacon) navigator.sendBeacon('/e/contato-email?p=' + encodeURIComponent(slug).replace(/%2F/g, '/'));
-    });
-  });
 })();
