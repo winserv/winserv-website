@@ -52,7 +52,7 @@ test('the real table holds the 14 pages that exist today, by their exact paths',
 });
 
 // 2026-12-08: Winserv WiFi was archived; its 18 pages left for solucoes#wifi, and the old URLs
-// answer 302 from deploy/site-nginx.conf (tests/deploy.test.mjs).
+// answer with the redirect pages of src/i18n/redirects.mjs (tests/site.test.mjs).
 test('no page sits under /wifi/ any more', () => {
   assert.deepEqual(pages().filter((p) => /^\/(en\/|es\/)?wifi\//.test(p.path)), []);
   assert.equal(pages().length, 39);   // 35 indexable + 4 noindex, as on 2026-10-09 before the WiFi pages

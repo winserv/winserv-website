@@ -1,6 +1,6 @@
 // Spec sub-project 3 §2. format 'preserve' builds contato.astro → contato.html (every Portuguese
-// URL unchanged) and en/index.astro → en/index.html, so /en/ is a directory nginx serves and
-// /en gets nginx's native 301 (measured on /images, 2026-10-08). 'file' flattened en/index to
+// URL unchanged) and en/index.astro → en/index.html, so /en/ is a directory the server serves and
+// /en gets the server's native 301 (nginx, measured on /images, 2026-10-08; GitHub Pages since 2026-12-08). 'file' flattened en/index to
 // en.html. trailingSlash 'never' builds with 'preserve' with no warning (measured).
 // compressHTML off so the port is byte-faithful where whitespace between inline-block
 // elements matters (the pills, the badges).

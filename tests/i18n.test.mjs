@@ -9,6 +9,7 @@ import { parse } from 'node-html-parser';
 import {
   ORIGIN, LOCALES, LANG, ROUTES, href, twins, noindex, pages, pageFile, ogImage,
 } from '../src/i18n/routes.mjs';
+import { REDIRECTS, stubFile } from '../src/i18n/redirects.mjs';
 
 export const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 assert.ok(existsSync(DIST), 'dist/ missing — run `npm run build` first');
@@ -32,8 +33,10 @@ export function expectedAlternates(key) {
 test('every page of the table is in dist/, and nothing published is outside the table (build gate + gate i)', () => {
   for (const p of PAGES) assert.ok(FILES.includes(pageFile(p.path)), `${p.path} is in the table and not built`);
   const known = new Set(PAGES.map((p) => pageFile(p.path)));
+  // Besides the table: search-engine verification files and the redirect pages of retired URLs.
   const extra = FILES.filter((f) => f.endsWith('.html') && !known.has(f)
-    && !['googlecc9795c73ab262d5.html', 'googlehostedservice.html'].includes(f));
+    && !['googlecc9795c73ab262d5.html', 'googlehostedservice.html'].includes(f)
+    && !Object.keys(REDIRECTS).map(stubFile).includes(f));
   assert.deepEqual(extra, []);
 });
 
