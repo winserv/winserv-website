@@ -8,7 +8,7 @@ export const ORIGIN = 'https://www.winserv.com.br';
 export const LOCALES = ['pt-br', 'en', 'es'];
 
 // The one place the spellings of a language meet: Astro's key (lower case), the HTML/hreflang
-// tag, the Open Graph locale. es_LA is the WiFi landing's value, kept on purpose.
+// tag, the Open Graph locale. es_LA is the former WiFi landing's value, kept on purpose.
 export const LANG = {
   'pt-br': { html: 'pt-BR', hreflang: 'pt-BR', og: 'pt_BR', name: 'Português', short: 'PT' },
   en: { html: 'en', hreflang: 'en', og: 'en_US', name: 'English', short: 'EN' },
@@ -31,16 +31,6 @@ export const ROUTES = {
   exposicao: { paths: { 'pt-br': '/exposicao.html', en: '/en/pornography-exposure.html', es: '/es/exposicion-pornografia.html' } },
   filtro: { paths: { 'pt-br': '/filtro.html', en: '/en/internet-filter.html', es: '/es/filtro-internet.html' } },
   privacidade: { paths: { 'pt-br': '/privacidade.html', en: '/en/privacy.html', es: { use: 'en' } } },
-  // Winserv WiFi (spec 2026-10-09 sub-project 4 §2). og: the product's own share card.
-  wifi: { og: 'wifi', paths: { 'pt-br': '/wifi/', en: '/en/wifi/', es: '/es/wifi/' } },
-  wifiRequisitos: { og: 'wifi', paths: { 'pt-br': '/wifi/requisitos.html', en: '/en/wifi/requirements.html', es: '/es/wifi/requisitos.html' } },
-  wifiAjuda: { og: 'wifi', paths: { 'pt-br': '/wifi/ajuda.html', en: '/en/wifi/help.html', es: '/es/wifi/ayuda.html' } },
-  // The comparison guide (2026-10-19): one slug in every language, the words people search.
-  wifiGuia: { og: 'wifi', paths: { 'pt-br': '/wifi/entra-id-unifi.html', en: '/en/wifi/entra-id-unifi.html', es: '/es/wifi/entra-id-unifi.html' } },
-  // The text a customer accepts under signup.TERMS_VERSION: pt-BR and EN only (roadmap D3).
-  wifiTermos: { og: 'wifi', paths: { 'pt-br': '/wifi/termos.html', en: '/en/wifi/terms.html', es: { use: 'en' } } },
-  wifiPrivacidade: { og: 'wifi', paths: { 'pt-br': '/wifi/privacidade.html', en: '/en/wifi/privacy.html', es: { use: 'en' } } },
-  wifiDpa: { og: 'wifi', paths: { 'pt-br': '/wifi/dpa.html', en: '/en/wifi/dpa.html', es: { use: 'en' } } },
   404: { noindex: true, paths: { 'pt-br': '/404.html', en: '/en/404.html', es: '/es/404.html' } },
   // One error page, Portuguese, unchanged: behind the edge a container that is down produces the
   // Caddy's 502, never ours (spec §8).
@@ -80,14 +70,7 @@ const site = makeTable(ROUTES);
 export const { href, twins, routeOf, noindex, pages } = site;
 
 export const pageFile = (path) => (path.endsWith('/') ? path.slice(1) + 'index.html' : path.slice(1));
-// Two card conventions on purpose (spec 2026-10-09 §2): the company's one image per language,
-// the WiFi's own cover per language. The table says which a route uses.
-// New names per redesign: networks cache a card by URL, so new bytes need a new URL (go-live 29).
+// One share card per language. New names per redesign: networks cache a card by URL, so new bytes need a new URL (go-live 29).
 // scripts/share-cards/render.mjs writes under the same stamp.
 export const OG_STAMP = '2026-10';
-// The WiFi cards carry the connectivity flow since 2026-10-19; the company's are unchanged.
-// The older stamp's files stay published: posts already shared still point at them.
-export const WIFI_OG_STAMP = '2026-10-19';
-export const ogImage = (locale, key) => (ROUTES[key]?.og === 'wifi'
-  ? `/images/wifi/og/${WIFI_OG_STAMP}/${locale}/og-cover.png`
-  : `/images/og/${OG_STAMP}/${locale}.jpg`);
+export const ogImage = (locale) => `/images/og/${OG_STAMP}/${locale}.jpg`;

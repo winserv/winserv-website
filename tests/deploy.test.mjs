@@ -37,6 +37,18 @@ test('the archived AI Portal URLs answer 302, never 301 (reversible archive)', (
   assert.ok(!/return 301/.test(code));
 });
 
+// 2026-12-08: the WiFi pages left for solucoes#wifi; shared links and search results still
+// point at /wifi/…, /en/wifi/… and /es/wifi/….
+test('the archived WiFi URLs answer 302 to their language\'s solutions section', () => {
+  for (const [prefix, to] of [['/wifi', '/solucoes.html#wifi'], ['/en/wifi', '/en/solutions.html#wifi'],
+    ['/es/wifi', '/es/soluciones.html#wifi']]) {
+    assert.ok(code.includes(`location = ${prefix} { return 302 "${to}"; }`), prefix);
+    assert.ok(code.includes(`location ^~ ${prefix}/ { return 302 "${to}"; }`), prefix);
+  }
+  // Never a bare prefix: it would swallow /wifi-anything (review 2026-12-08).
+  assert.ok(!/location \^~ \/(en\/|es\/)?wifi \{/.test(code));
+});
+
 test('our error pages, never nginx\'s', () => {
   assert.match(code, /error_page 403 404 =404 \/404\.html;/);
   assert.match(code, /error_page 400 405 413 414 500 502 503 504 \/error\.html;/);
@@ -82,7 +94,7 @@ for (const l of LOCALES.filter((x) => x !== 'pt-br')) {
 }
 
 // Ported from winserv-unifi-portal test_marketing.py:311 (measured 2026-09-22: without it,
-// /termos answered 301 to http://…:8080/termos/). /wifi → /wifi/ depends on it (spec §6 row 17).
+// /termos answered 301 to http://…:8080/termos/). /en → /en/ depends on it.
 test('nginx answers relative redirects and names no version', () => {
   assert.match(code, /^\s*absolute_redirect off;/m);
   assert.match(code, /^\s*server_tokens off;/m);
