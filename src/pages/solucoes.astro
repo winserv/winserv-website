@@ -3,10 +3,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout
   title={"WINSERV | Soluções"}
-  description={"Computação em Nuvem, Soluções de Comunicação, Monitoramento e Governança de IA — projetos de TI sob medida para a sua empresa."}
+  description={"Computação em Nuvem, Soluções de Comunicação, Monitoramento, Governança de IA e Wi-Fi Corporativo — projetos de TI sob medida para a sua empresa."}
   path={"/solucoes.html"}
   ogTitle={"Soluções — WINSERV"}
-  ogDescription={"Computação em Nuvem, Soluções de Comunicação, Monitoramento e Governança de IA — projetos de TI sob medida para a sua empresa."}
+  ogDescription={"Computação em Nuvem, Soluções de Comunicação, Monitoramento, Governança de IA e Wi-Fi Corporativo — projetos de TI sob medida para a sua empresa."}
   ogType={"website"}
   active={"solucoes"}
 >
@@ -118,6 +118,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
       <div class="sol-img">
         <img src="/images/governanca-ia.webp" alt="Governança de IA Corporativa" />
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sol-section" id="wifi">
+  <div class="container">
+    <div class="sol-inner">
+      <div class="sol-content">
+        <div class="sol-badge">&#128246; Redes</div>
+        <h2>Wi-Fi Corporativo com Microsoft Entra ID</h2>
+        <p>Senha de Wi-Fi compartilhada não diz quem está na rede e continua valendo depois que a pessoa sai da empresa. A alternativa tradicional, RADIUS com NPS e Active Directory, exige servidores locais para manter.</p>
+        <p>Para resolver isso, a Winserv desenvolveu o <b>Winserv WiFi</b>, um portal de acesso para redes <b>Ubiquiti UniFi</b> em que cada pessoa entra com a própria conta do <b>Microsoft Entra ID</b>, com <b>MFA</b>, e o acesso acompanha o diretório da empresa.</p>
+        <div class="sol-proposal">
+          <h4>O que o projeto entrega</h4>
+          <ul>
+            <li>Login com a conta Microsoft da empresa e MFA</li>
+            <li>Acesso por grupo do Entra ID, revogado quando a pessoa sai do grupo</li>
+            <li>Vouchers para visitantes e cadastro de aparelhos sem login</li>
+            <li>Sem domain controller, NPS ou RADIUS: só HTTPS</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sol-img">
+        <img src="/images/wifi-corporativo.webp" alt="Wi-Fi Corporativo com Microsoft Entra ID" />
       </div>
     </div>
   </div>

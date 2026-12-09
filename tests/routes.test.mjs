@@ -51,25 +51,14 @@ test('the real table holds the 14 pages that exist today, by their exact paths',
   assert.equal(href('index', 'pt-br'), '/');
 });
 
-test('the WiFi pages sit under /wifi/ in each language; the legal ones have no Spanish page (spec 2026-10-09 §2)', () => {
-  const want = {
-    wifi: ['/wifi/', '/en/wifi/', '/es/wifi/'],
-    wifiRequisitos: ['/wifi/requisitos.html', '/en/wifi/requirements.html', '/es/wifi/requisitos.html'],
-    wifiAjuda: ['/wifi/ajuda.html', '/en/wifi/help.html', '/es/wifi/ayuda.html'],
-    wifiGuia: ['/wifi/entra-id-unifi.html', '/en/wifi/entra-id-unifi.html', '/es/wifi/entra-id-unifi.html'],
-    wifiTermos: ['/wifi/termos.html', '/en/wifi/terms.html', '/en/wifi/terms.html'],
-    wifiPrivacidade: ['/wifi/privacidade.html', '/en/wifi/privacy.html', '/en/wifi/privacy.html'],
-    wifiDpa: ['/wifi/dpa.html', '/en/wifi/dpa.html', '/en/wifi/dpa.html'],
-  };
-  for (const [key, paths] of Object.entries(want)) {
-    assert.deepEqual(['pt-br', 'en', 'es'].map((l) => href(key, l)), paths, key);
-  }
-  assert.equal(pages().length, 39 + 15 + 3);   // 39 served before (35 indexable + 4 noindex), measured 2026-10-09; +3 the guide, 2026-10-19
+// 2026-12-08: Winserv WiFi was archived; its 18 pages left for solucoes#wifi, and the old URLs
+// answer 302 from deploy/site-nginx.conf (tests/deploy.test.mjs).
+test('no page sits under /wifi/ any more', () => {
+  assert.deepEqual(pages().filter((p) => /^\/(en\/|es\/)?wifi\//.test(p.path)), []);
+  assert.equal(pages().length, 39);   // 35 indexable + 4 noindex, as on 2026-10-09 before the WiFi pages
 });
 
-test('a WiFi page shares the product card of its language; every other page the company card', () => {
-  // 2026-10-19: the WiFi cards carry the connectivity flow, under a stamp of their own.
-  assert.equal(ogImage('pt-br', 'wifiTermos'), '/images/wifi/og/2026-10-19/pt-br/og-cover.png');
-  assert.equal(ogImage('es', 'wifi'), '/images/wifi/og/2026-10-19/es/og-cover.png');
+test('every page shares the company card of its language', () => {
   assert.equal(ogImage('en', 'contato'), '/images/og/2026-10/en.jpg');
+  assert.equal(ogImage('pt-br'), '/images/og/2026-10/pt-br.jpg');
 });

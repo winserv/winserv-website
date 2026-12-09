@@ -3,10 +3,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 <BaseLayout
   title={"WINSERV | Solutions"}
-  description={"Cloud Computing, Communication Solutions, Monitoring and AI Governance — tailor-made IT projects for your company."}
+  description={"Cloud Computing, Communication Solutions, Monitoring, AI Governance and Corporate Wi-Fi — tailor-made IT projects for your company."}
   path={"/en/solutions.html"}
   ogTitle={"Solutions — WINSERV"}
-  ogDescription={"Cloud Computing, Communication Solutions, Monitoring and AI Governance —tailor-made IT projects for your company."}
+  ogDescription={"Cloud Computing, Communication Solutions, Monitoring, AI Governance and Corporate Wi-Fi —tailor-made IT projects for your company."}
   ogType={"website"}
   active={"solucoes"}
 >
@@ -118,6 +118,32 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </div>
       <div class="sol-img">
         <img src="/images/governanca-ia.webp" alt="Corporate AI Governance" />
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sol-section" id="wifi">
+  <div class="container">
+    <div class="sol-inner">
+      <div class="sol-content">
+        <div class="sol-badge">&#128246; Networking</div>
+        <h2>Corporate Wi-Fi with Microsoft Entra ID</h2>
+        <p>A shared Wi-Fi password does not say who is on the network, and it keeps working after the person leaves the company. The traditional alternative, RADIUS with NPS and Active Directory, needs on-premises servers to maintain.</p>
+        <p>To solve this, Winserv built <b>Winserv WiFi</b>, an access portal for <b>Ubiquiti UniFi</b> networks where each person signs in with their own <b>Microsoft Entra ID</b> account, with <b>MFA</b>, and access follows the company directory.</p>
+        <div class="sol-proposal">
+          <h4>What the project delivers</h4>
+          <ul>
+            <li>Sign-in with the company Microsoft account and MFA</li>
+            <li>Access by Entra ID group, revoked when the person leaves the group</li>
+            <li>Vouchers for visitors and registration of devices that cannot sign in</li>
+            <li>No domain controller, NPS or RADIUS: HTTPS only</li>
+          </ul>
+        </div>
+      </div>
+      <div class="sol-img">
+        <img src="/images/wifi-corporativo.webp" alt="Corporate Wi-Fi with Microsoft Entra ID" />
       </div>
     </div>
   </div>

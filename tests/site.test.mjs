@@ -35,7 +35,8 @@ test('the static files survive byte for byte', () => {
   for (const f of ['style.css', 'BingSiteAuth.xml', 'googlecc9795c73ab262d5.html',
     'googlehostedservice.html', '.well-known/winserv-license/sagres-validation.json',
     'images/og.jpg', 'images/og/2026-10/pt-br.jpg', 'fonts/plus-jakarta-sans-400.woff2',
-    'images/wifi/og/2026-10/pt-br/og-cover.png']) {
+    // Kept after the WiFi archive (2026-12-08): posts already shared point at these cards.
+    'images/wifi/og/2026-10/pt-br/og-cover.png', 'images/wifi/og/2026-10-19/es/og-story.png']) {
     assert.ok(FILES.includes(f), `missing ${f}`);
   }
 });
@@ -44,14 +45,6 @@ test('every page carries the shared script and no other inline code', () => {
   for (const f of [...PAGES, ...ERROR_PAGES]) {
     const srcs = parse(read(f)).querySelectorAll('script[src]').map((s) => s.getAttribute('src'));
     assert.ok(srcs.includes('/js/site.js'), `${f}: no /js/site.js`);
-  }
-});
-
-test('the WiFi tab has its badge on the desktop nav only', () => {
-  for (const f of [...PAGES, ...ERROR_PAGES]) {
-    const root = parse(read(f));
-    assert.equal(root.querySelectorAll('.nav-links .nav-new').length, 1, f);
-    assert.equal(root.querySelectorAll('#mobile-menu .nav-new, .site-footer .nav-new').length, 0, f);
   }
 });
 
@@ -157,5 +150,27 @@ test('the English privacy notice names what the site publishes (spec sub-project
     'contact@winserv.com.br', 'suporte@winserv.com.br',
     '185 days', 'Germany', 'United States', 'sets no cookies', 'external links']) {
     assert.ok(text.includes(must), `en/privacy.html lacks "${must}"`);
+  }
+});
+
+// 2026-12-08, review: an archive redirect must land on a section that exists, and the retired
+// WiFi product must not come back through a link (the deleted tests/wifi.test.mjs held that).
+test('every archive 302 in the nginx conf lands on an id of a built page', () => {
+  const conf = readFileSync(new URL('../deploy/site-nginx.conf', import.meta.url), 'utf8');
+  const targets = [...conf.matchAll(/return 302 "(\/[^"#]+)#([^"]+)";/g)];
+  assert.ok(targets.length >= 9, `only ${targets.length} redirects with a fragment`);
+  for (const [, path, frag] of targets) {
+    const ids = parse(read(path.slice(1))).querySelectorAll('[id]').map((e) => e.getAttribute('id'));
+    assert.ok(ids.includes(frag), `${path}#${frag}: no such id`);
+  }
+});
+
+test('no page links the retired WiFi product', () => {
+  for (const f of HTML) {
+    for (const a of parse(read(f)).querySelectorAll('a[href]')) {
+      const h = a.getAttribute('href');
+      assert.ok(!/wifi\.winserv\.com\.br|winserv-auth\.com/.test(h), `${f}: ${h}`);
+      assert.ok(!/^\/(en\/|es\/)?wifi(\/|$)/.test(h), `${f}: ${h}`);
+    }
   }
 });

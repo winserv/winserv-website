@@ -76,8 +76,8 @@ test('internal links stay in the page\'s language, through the table (gate b)', 
       if (a.closest('.nav-lang, .nav-mobile-lang')) continue;            // the switcher has its own gate
       const h = a.getAttribute('href').split('#')[0];
       if (!h.startsWith('/') || h.startsWith('//') || /^\/(images|fonts|js)\//.test(h)) continue;
-      // A link marked hreflang leaves the page's language on purpose: the WiFi homes send each
-      // market to the other's prices (spec 2026-10-09 §11). Only to this route's twin in that language.
+      // A link marked hreflang leaves the page's language on purpose (the WiFi homes did, until
+      // 2026-12-08). Only to this route's twin in that language.
       const hl = a.getAttribute('hreflang');
       if (hl) {
         const l = LOCALES.find((x) => LANG[x].hreflang === hl);
@@ -110,10 +110,10 @@ test('noindex pages: their language, robots noindex, no canonical, no alternates
   }
 });
 
-test('the company homes carry the Organization JSON-LD, the WiFi homes their FAQPage, nothing else does', () => {
+test('the company homes carry the Organization JSON-LD, nothing else does', () => {
   for (const p of PAGES) {
     const blocks = html(p).querySelectorAll('script[type="application/ld+json"]');
-    const want = p.key === 'index' ? 'Organization' : p.key === 'wifi' ? 'FAQPage' : null;
+    const want = p.key === 'index' ? 'Organization' : null;
     if (!want) { assert.equal(blocks.length, 0, p.path); continue; }
     assert.equal(blocks.length, 1, p.path);
     const ld = JSON.parse(blocks[0].text);
@@ -231,8 +231,8 @@ test('Spanish pages carry no Portuguese (gate e)', () => {
   }
 });
 
-test('the whole site: 53 indexable pages, a 404 per language, Spanish privacy is the English notice', () => {
-  assert.equal(PAGES.filter((p) => !noindex(p.key)).length, 53);   // +3: the WiFi comparison guide, 2026-10-19
+test('the whole site: 35 indexable pages, a 404 per language, Spanish privacy is the English notice', () => {
+  assert.equal(PAGES.filter((p) => !noindex(p.key)).length, 35);   // 2026-12-08: the 18 WiFi pages left for solucoes#wifi
   for (const l of LOCALES) assert.ok(twins('404')[l], `no 404 in ${l}`);
   assert.equal(href('privacidade', 'es'), '/en/privacy.html');
   for (const p of ofLocale('es')) {
